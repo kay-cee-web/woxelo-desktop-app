@@ -1,0 +1,54 @@
+# Builds the macOS app on a GitHub-hosted Mac (it can't be built on Windows)
+# and packs it as Woxelo-<version>.dmg.
+#
+# - Actions → "macOS app" → Run workflow: the .dmg is under the run's Artifacts.
+# - Pushing a tag like v1.1.0 also attaches it to a GitHub Release, which gives
+#   a plain download link to send people.
+#
+# The app is not signed with an Apple Developer ID, so on first open macOS says
+# it can't check it: right-click Woxelo → Open, or System Settings → Privacy &
+# Security → Open Anyway.
+name: macOS app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter build macos --release
+
+      - name: Pack the .dmg
+        run: |
+          version=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([0-9.]+).*/\1/')
+          mkdir -p dmg
+          cp -R build/macos/Build/Products/Release/Woxelo.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Woxelo" -srcfolder dmg -ov -format UDZO "Woxelo-$version.dmg"
+          echo "DMG=Woxelo-$version.dmg" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: woxelo-macos
+          path: ${{ env.DMG }}
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.DMG }}
