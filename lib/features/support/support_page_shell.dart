@@ -6,6 +6,7 @@ import '../../core/i18n/i18n.dart';
 import '../../core/navigation/app_links.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/hoverable.dart';
+import '../../core/widgets/tw_breakpoints.dart';
 import '../../core/widgets/woxelo_logo.dart';
 import '../projects/widgets/react_project_card.dart' show Tw, twText;
 
@@ -69,7 +70,7 @@ class SupportContainer extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1408),
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 32), child: child),
+          child: Padding(padding: EdgeInsets.symmetric(horizontal: pageInset(context)), child: child),
         ),
       );
 }

@@ -489,7 +489,7 @@ Future<T?> showCourseOverlay<T>(
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, _) => _OverlayFrame(alignment: alignment, margin: margin, builder: builder),
+    pageBuilder: (context, _, _) => SafeArea(child: _OverlayFrame(alignment: alignment, margin: margin, builder: builder)),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }
@@ -575,7 +575,7 @@ class CourseHeader extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(b.icon, size: 20, color: fg),
                 const SizedBox(width: 8),
-                Text(b.label, style: twText(14, weight: FontWeight.w600, color: fg)),
+                Flexible(child: Text(b.label, style: twText(14, weight: FontWeight.w600, color: fg))),
               ]),
             );
           },
@@ -583,7 +583,7 @@ class CourseHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 48),
-      child: Row(children: [
+      child: PhoneStack(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Breadcrumb(items: crumbs),
@@ -593,9 +593,10 @@ class CourseHeader extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 16),
-        pill(secondary, false),
-        const SizedBox(width: 12),
-        pill(primary, true),
+        Wrap(spacing: 12, runSpacing: 8, children: [
+          pill(secondary, false),
+          pill(primary, true),
+        ]),
       ]),
     );
   }

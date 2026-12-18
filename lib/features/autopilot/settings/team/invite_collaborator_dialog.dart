@@ -20,7 +20,7 @@ Future<void> showInviteCollaboratorDialog(BuildContext context) => showGeneralDi
       barrierDismissible: false,
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 120),
-      pageBuilder: (context, _, _) => const InviteCollaboratorDialog(),
+      pageBuilder: (context, _, _) => SafeArea(child: const InviteCollaboratorDialog()),
       transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
     );
 

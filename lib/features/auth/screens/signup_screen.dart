@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_widgets.dart';
+import '../../../core/widgets/hoverable.dart' show kTouchUi;
 import '../data/auth_repository.dart';
 import '../widgets/auth_ui.dart';
 
@@ -100,7 +101,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           hint: 'Your full name'.tr,
           error: _errors['name'],
           enabled: !_loading,
-          autofocus: true,
+          autofocus: !kTouchUi, // Phones: no keyboard popping up on arrival.
           autofillHints: const [AutofillHints.name],
           onChanged: (_) => _clear('name'),
         ),

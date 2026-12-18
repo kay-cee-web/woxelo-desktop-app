@@ -10,7 +10,7 @@ import '../../core/widgets/form_widgets.dart' show showToast;
 import '../../core/widgets/hoverable.dart';
 import '../home/catalog/catalog_section.dart' show SectionSwitchBand;
 import '../projects/widgets/react_project_card.dart' show SpinIcon, Tw, showConfirmDialog, twText;
-import '../shell/page_frame.dart' show kPageInset;
+import '../shell/page_frame.dart' show pageInset;
 import 'autopilot_api.dart';
 import 'autopilot_store.dart';
 import 'autopilot_widgets.dart';
@@ -136,7 +136,7 @@ class _AutopilotHomeScreenState extends ConsumerState<AutopilotHomeScreen> {
                   ConstrainedBox(
                     constraints: BoxConstraints(minHeight: fill),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(kPageInset, 48, kPageInset, 0),
+                      padding: EdgeInsets.fromLTRB(pageInset(context), 48, pageInset(context), 0),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -181,7 +181,13 @@ class _AutopilotHomeScreenState extends ConsumerState<AutopilotHomeScreen> {
                               textAlign: TextAlign.center,
                               style: twText(14, color: dark ? AppColors.darkText : Tw.gray400),
                             ),
-                          ] else
+                          ] else if (!ref.watch(autopilotsProvider).loaded && ref.watch(autopilotsProvider).error == null)
+                            // Still loading: not "no autopilots yet".
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 48),
+                              child: Center(child: SpinIcon(size: 28, color: Tw.primary600)),
+                            )
+                          else
                             _EmptyHero(creating: _creating, onCreate: _create),
                         ],
                       ),
@@ -209,7 +215,7 @@ class _AutopilotHomeScreenState extends ConsumerState<AutopilotHomeScreen> {
                   ),
                   const SizedBox(height: 40),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: kPageInset),
+                    padding: EdgeInsets.symmetric(horizontal: pageInset(context)),
                     child: _section == 'instructions'
                         ? InstructionsSection(
                             busyId: _instructionBusy,
@@ -481,9 +487,11 @@ class _EmptyHero extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          creating ? 'Creating…'.tr : 'Create autopilot'.tr,
-                          style: twText(14, weight: FontWeight.w600, color: dark ? AppColors.darkPage : Tw.white),
+                        Flexible(
+                          child: Text(
+                            creating ? 'Creating…'.tr : 'Create autopilot'.tr,
+                            style: twText(14, weight: FontWeight.w600, color: dark ? AppColors.darkPage : Tw.white),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Icon(LucideIcons.arrowRight, size: 15, color: dark ? AppColors.darkPage : Tw.white),

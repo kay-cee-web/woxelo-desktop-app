@@ -124,7 +124,7 @@ class _TemplateManagerScreenState extends ConsumerState<TemplateManagerScreen> {
       children: [
         Breadcrumb(items: [Crumb(widget.crumb.tr)]),
         const SizedBox(height: 32),
-        Row(
+        PhoneStack(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
@@ -219,7 +219,7 @@ class _TemplateManagerScreenState extends ConsumerState<TemplateManagerScreen> {
                   child: CircularProgressIndicator(strokeWidth: 3, color: Tw.primary700),
                 ),
                 const SizedBox(width: 12),
-                Text('Loading templates...'.tr, style: twText(16, color: dark ? Tw.gray400 : Tw.gray600)),
+                Flexible(child: Text('Loading templates...'.tr, style: twText(16, color: dark ? Tw.gray400 : Tw.gray600))),
               ],
             ),
           )
@@ -440,9 +440,9 @@ class _ManagerCard extends StatelessWidget {
                   ),
                   // Hover overlay: Preview (when there is one) and Edit.
                   IgnorePointer(
-                    ignoring: !hover,
+                    ignoring: !(hover || kTouchUi),
                     child: AnimatedOpacity(
-                      opacity: hover ? 1 : 0,
+                      opacity: hover || kTouchUi ? 1 : 0,
                       duration: const Duration(milliseconds: 300),
                       child: DecoratedBox(
                         decoration: const BoxDecoration(

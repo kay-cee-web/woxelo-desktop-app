@@ -58,7 +58,7 @@ class ProductsPageHeader extends StatelessWidget {
     final dark = context.isDark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 48),
-      child: Row(children: [
+      child: PhoneStack(gap: 12, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Breadcrumb(items: [Crumb(crumb)]),
@@ -679,7 +679,7 @@ Future<T?> showSideSheet<T>(BuildContext context, {required WidgetBuilder builde
     barrierDismissible: false,
     barrierColor: const Color(0x80000000),
     transitionDuration: const Duration(milliseconds: 300),
-    pageBuilder: (context, _, _) => Builder(builder: builder),
+    pageBuilder: (context, _, _) => SafeArea(child: Builder(builder: builder)),
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(parent: animation, curve: Curves.easeOut);
       return slide

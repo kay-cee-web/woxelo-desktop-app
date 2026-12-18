@@ -984,10 +984,10 @@ class _RealEstateListingDialogState extends ConsumerState<RealEstateListingDialo
                 errorWidget: (_, _, _) => ColoredBox(color: dark ? Tw.darkBg : Tw.gray100),
               ),
               AnimatedOpacity(
-                opacity: hover ? 1 : 0,
+                opacity: hover || kTouchUi ? 1 : 0,
                 duration: const Duration(milliseconds: 150),
                 child: IgnorePointer(
-                  ignoring: !hover,
+                  ignoring: !(hover || kTouchUi),
                   child: ColoredBox(
                     color: Colors.black.withValues(alpha: .4),
                     child: Row(
@@ -1081,7 +1081,7 @@ class _RealEstateListingDialogState extends ConsumerState<RealEstateListingDialo
                         top: 4,
                         right: 4,
                         child: AnimatedOpacity(
-                          opacity: hover ? 1 : 0,
+                          opacity: hover || kTouchUi ? 1 : 0,
                           duration: const Duration(milliseconds: 150),
                           child: Hoverable(
                             tooltip: 'Remove image'.tr,

@@ -461,7 +461,7 @@ class _SeoFeatureCard extends StatelessWidget {
           child: Stack(children: [
             Positioned.fill(
               child: AnimatedOpacity(
-                opacity: hover ? 1 : 0,
+                opacity: hover || kTouchUi ? 1 : 0,
                 duration: const Duration(milliseconds: 300),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -479,7 +479,7 @@ class _SeoFeatureCard extends StatelessWidget {
               top: 20,
               bottom: 20,
               child: AnimatedOpacity(
-                opacity: hover ? 1 : 0,
+                opacity: hover || kTouchUi ? 1 : 0,
                 duration: const Duration(milliseconds: 300),
                 child: Container(
                   width: 2,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/analytics/website_statistics_screen.dart';
 import '../../features/auth/auth_controller.dart';
+import '../storage/session_store.dart';
 import '../config/app_config.dart';
 import '../i18n/i18n.dart';
 import '../../features/auth/screens/login_screen.dart';
@@ -101,6 +102,13 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Still checking the stored token.
       if (auth.isLoading && !auth.hasValue) return path == '/splash' ? null : '/splash';
+
+      // A saved login the server could not be asked about (offline at launch,
+      // common on mobile data): wait on the splash with a retry rather than
+      // sending the person to sign in again.
+      if (auth.hasError && !auth.hasValue && ref.read(sessionStoreProvider).token != null) {
+        return path == '/splash' ? null : '/splash';
+      }
 
       final signedIn = auth.value != null;
       final public = _publicPaths.contains(path);

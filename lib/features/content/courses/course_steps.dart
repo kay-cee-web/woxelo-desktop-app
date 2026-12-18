@@ -346,7 +346,7 @@ class _LessonRow extends StatelessWidget {
             ]),
           ),
           AnimatedOpacity(
-            opacity: hover ? 1 : 0,
+            opacity: hover || kTouchUi ? 1 : 0,
             duration: const Duration(milliseconds: 150),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               CIconButton(

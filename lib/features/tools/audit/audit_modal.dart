@@ -178,7 +178,7 @@ Future<void> showAuditModal(BuildContext context, {required AuditKind kind, requ
     barrierColor: Colors.transparent,
     barrierLabel: 'Audit'.tr,
     transitionDuration: const Duration(milliseconds: 120),
-    pageBuilder: (context, _, _) => AuditModal(kind: kind, websiteUrl: websiteUrl),
+    pageBuilder: (context, _, _) => SafeArea(child: AuditModal(kind: kind, websiteUrl: websiteUrl)),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }

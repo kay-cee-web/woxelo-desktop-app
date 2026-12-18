@@ -252,7 +252,7 @@ Future<T?> showIntegrationDialog<T>(BuildContext context, {required WidgetBuilde
       barrierDismissible: false,
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 120),
-      pageBuilder: (context, _, _) => _IntegrationDialogFrame(child: Builder(builder: builder)),
+      pageBuilder: (context, _, _) => SafeArea(child: _IntegrationDialogFrame(child: Builder(builder: builder))),
       transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
     );
 

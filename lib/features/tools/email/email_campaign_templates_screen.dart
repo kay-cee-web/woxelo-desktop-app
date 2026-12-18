@@ -529,7 +529,7 @@ class _TemplateCardState extends State<_TemplateCard> {
               ),
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 300),
-                opacity: _hover ? 1 : 0,
+                opacity: _hover || kTouchUi ? 1 : 0,
                 child: ColoredBox(
                   color: const Color(0x66000000),
                   child: Center(

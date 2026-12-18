@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/form_widgets.dart' show showToast;
 import '../../core/widgets/hoverable.dart';
+import '../../core/widgets/tw_breakpoints.dart';
 import '../auth/auth_controller.dart';
 import '../chat/chat_kit.dart';
 import '../home/composer/builder_models.dart';
@@ -375,9 +376,10 @@ class _AutopilotChatScreenState extends ConsumerState<AutopilotChatScreen> {
   Widget _userRow(AutopilotMessage m, dynamic user, bool dark) {
     final note = splitAttachmentNote(m.content);
     final images = m.images.isNotEmpty ? m.images : note.images;
-    final maxBubble = MediaQuery.sizeOf(context).width * .3;
+    // Phones: a 30% bubble is a sliver, so user messages get most of the width.
+    final maxBubble = MediaQuery.sizeOf(context).width * (isPhone(context) ? .8 : .3);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: pageInset(context), vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -429,7 +431,7 @@ class _AutopilotChatScreenState extends ConsumerState<AutopilotChatScreen> {
   }
 
   Widget _agentRow(AutopilotMessage m, Autopilot agent) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+    padding: EdgeInsets.symmetric(horizontal: pageInset(context), vertical: 8),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -467,7 +469,7 @@ class _AutopilotChatScreenState extends ConsumerState<AutopilotChatScreen> {
   );
 
   Widget _typing(Autopilot agent, bool dark) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 6),
+    padding: EdgeInsets.symmetric(horizontal: pageInset(context), vertical: 6),
     child: Row(
       children: [
         AgentAvatar(initials: agent.initials, color: agent.color, size: AgentAvatarSize.sm, title: agent.name),

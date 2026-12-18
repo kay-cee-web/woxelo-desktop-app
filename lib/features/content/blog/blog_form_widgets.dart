@@ -26,7 +26,7 @@ Future<T?> showBlogDialog<T>(BuildContext context, {required WidgetBuilder build
     barrierDismissible: false,
     barrierColor: const Color(0x80000000),
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, _) => _BlogDialogFrame(alignment: alignment, child: Builder(builder: builder)),
+    pageBuilder: (context, _, _) => SafeArea(child: _BlogDialogFrame(alignment: alignment, child: Builder(builder: builder))),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }

@@ -166,7 +166,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _heroContent(BuilderMode mode, String modeId, bool hasHistory) {
     final dark = context.isDark;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: kPageInset),
+      padding: EdgeInsets.symmetric(horizontal: pageInset(context)),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 896),

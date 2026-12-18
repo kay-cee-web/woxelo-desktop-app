@@ -1,0 +1,17 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Signing keys. The Woxelo Play upload key (keys/woxelo-upload-keystore.jks) and
+# its password file (key.properties) ARE committed on purpose, by the owner's
+# choice, so the release key travels with the code. This is only safe while the
+# GitHub repo is PRIVATE. Any other keystore stays out of git.
+# See docs/ANDROID_RELEASE.md and https://flutter.dev/to/reference-keystore
+**/*.keystore
+**/*.jks
+!keys/woxelo-upload-keystore.jks

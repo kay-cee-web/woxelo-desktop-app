@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -27,8 +28,9 @@ class SessionStore {
   Future<String?> restore() async {
     try {
       _token = await _storage.read(key: _tokenKey);
-    } catch (_) {
+    } catch (e) {
       // A locked or unavailable keychain means signing in again, not a crash.
+      debugPrint('[session] restore failed: $e');
       _token = null;
     }
     return _token;
@@ -42,8 +44,9 @@ class SessionStore {
       } else {
         await _storage.delete(key: _tokenKey);
       }
-    } catch (_) {
+    } catch (e) {
       // Still signed in for this run; it just won't survive a restart.
+      debugPrint('[session] save failed: $e');
     }
   }
 

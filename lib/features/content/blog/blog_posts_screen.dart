@@ -180,7 +180,7 @@ class _Header extends StatelessWidget {
     final dark = context.isDark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 48),
-      child: Row(children: [
+      child: PhoneStack(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Breadcrumb(items: [Crumb('Blog Post Management'.tr)]),
@@ -193,9 +193,10 @@ class _Header extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 16),
-        _HeaderPill(label: 'Blog Post Categories'.tr, icon: LucideIcons.list, primary: false, onTap: onCategories),
-        const SizedBox(width: 12),
-        _HeaderPill(label: 'Create Blog Post'.tr, icon: LucideIcons.squarePen, primary: true, onTap: onCreate),
+        Wrap(spacing: 12, runSpacing: 8, children: [
+          _HeaderPill(label: 'Blog Post Categories'.tr, icon: LucideIcons.list, primary: false, onTap: onCategories),
+          _HeaderPill(label: 'Create Blog Post'.tr, icon: LucideIcons.squarePen, primary: true, onTap: onCreate),
+        ]),
       ]),
     );
   }
@@ -237,7 +238,7 @@ class _HeaderPill extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 20, color: fg),
             const SizedBox(width: 8),
-            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg)),
+            Flexible(child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg))),
           ]),
         );
       },

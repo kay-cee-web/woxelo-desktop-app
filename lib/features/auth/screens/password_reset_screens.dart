@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_widgets.dart';
+import '../../../core/widgets/hoverable.dart' show kTouchUi;
 import '../data/auth_repository.dart';
 import '../widgets/auth_ui.dart';
 
@@ -81,7 +82,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           hint: 'you@company.com',
           error: _error,
           enabled: !_loading,
-          autofocus: true,
+          autofocus: !kTouchUi, // Phones: no keyboard popping up on arrival.
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
           onChanged: (_) => setState(() {
@@ -257,7 +258,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           helper: 'Must be at least 8 characters.'.tr,
           error: _errors['password'],
           enabled: !_loading,
-          autofocus: true,
+          autofocus: !kTouchUi, // Phones: no keyboard popping up on arrival.
           autofillHints: const [AutofillHints.newPassword],
         ),
         AuthField(

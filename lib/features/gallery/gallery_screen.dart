@@ -290,7 +290,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> with AspectAware 
               child: const Icon(LucideIcons.image, size: 28, color: Colors.white),
             ),
             const SizedBox(width: 12),
-            Text('Image Library'.tr, style: twText(30, weight: FontWeight.w700, color: Colors.white, lineHeight: 36)),
+            Flexible(child: Text('Image Library'.tr, style: twText(30, weight: FontWeight.w700, color: Colors.white, lineHeight: 36))),
           ]),
           const SizedBox(height: 12),
           Text('Search Pexels for free photos and videos'.tr, style: twText(16, color: AppColors.primary200)),
@@ -307,9 +307,9 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> with AspectAware 
     return Container(
       decoration: BoxDecoration(color: g.card, border: Border(bottom: BorderSide(color: g.border)), boxShadow: Tw.shadowSm),
       child: _centered(Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isPhone(context) ? 16 : 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
+          PhoneStack(phoneStretch: true, gap: 12, children: [
             Expanded(
               child: GallerySearchInput(
                 controller: _query,

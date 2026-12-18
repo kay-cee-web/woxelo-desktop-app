@@ -324,7 +324,7 @@ class _Header extends StatelessWidget {
     final dark = context.isDark;
     // header: relative mb-6 rounded-2xl p-6 sm:p-8
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(isPhone(context) ? 16 : 32),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -345,7 +345,7 @@ class _Header extends StatelessWidget {
                 ),
               ]),
             ),
-            Row(mainAxisSize: MainAxisSize.min, children: [
+            Wrap(spacing: 8, runSpacing: 8, children: [
               TwButton(
                 onTap: refreshing ? null : onRefresh,
                 height: 36,
@@ -360,7 +360,6 @@ class _Header extends StatelessWidget {
                   Text('Refresh'.tr, style: twText(14, weight: FontWeight.w500, color: dark ? Tw.gray200 : Tw.gray700)),
                 ]),
               ),
-              const SizedBox(width: 8),
               NewProjectMenu(
                 label: 'Build something new'.tr,
                 icon: LucideIcons.sparkles,
@@ -506,12 +505,8 @@ class _Toolbar extends StatelessWidget {
     final surface = dark ? Tw.gray800 : Tw.white;
     final inputBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: border));
 
-    return Row(children: [
-      // relative min-w-52 flex-1 sm:max-w-md
-      Flexible(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 448, minWidth: 208),
-          child: SizedBox(
+    final phone = isPhone(context);
+    final Widget field = SizedBox(
             height: 36,
             child: TextField(
               controller: search,
@@ -526,7 +521,8 @@ class _Toolbar extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
                 prefixIcon: const Icon(LucideIcons.search, size: 16, color: Tw.gray400),
                 prefixIconConstraints: const BoxConstraints(minWidth: 36),
-                suffixIcon: Padding(
+                // The "/" shortcut hint is for a keyboard; phones have none.
+                suffixIcon: kTouchUi ? null : Padding(
                   padding: const EdgeInsets.only(right: 10),
                   child: Center(
                     widthFactor: 1,
@@ -546,21 +542,14 @@ class _Toolbar extends StatelessWidget {
                 focusedBorder: inputBorder.copyWith(borderSide: const BorderSide(color: Tw.primary500, width: 2)),
               ),
             ),
-          ),
-        ),
-      ),
-      const Spacer(),
-      SizedBox(
-        width: 180,
-        child: TwSelect(
+          );
+    final Widget sortSelect = TwSelect(
           value: sort.name,
           options: [for (final s in _Sort.values) s.name],
           labelOf: (id) => _Sort.values.byName(id).label.tr,
           onChanged: (id) => onSort(_Sort.values.byName(id)),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Container(
+        );
+    final Widget viewToggle = Container(
         height: 36,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
@@ -595,7 +584,25 @@ class _Toolbar extends StatelessWidget {
             ),
           ],
         ]),
+      );
+
+    // Phones: search gets the full width; sort and view sit under it.
+    if (phone) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        field,
+        const SizedBox(height: 8),
+        Row(children: [Expanded(child: sortSelect), const SizedBox(width: 8), viewToggle]),
+      ]);
+    }
+    return Row(children: [
+      // relative min-w-52 flex-1 sm:max-w-md
+      Flexible(
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 448, minWidth: 208), child: field),
       ),
+      const Spacer(),
+      SizedBox(width: 180, child: sortSelect),
+      const SizedBox(width: 8),
+      viewToggle,
     ]);
   }
 }

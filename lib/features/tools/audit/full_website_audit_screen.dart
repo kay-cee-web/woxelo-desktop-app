@@ -114,7 +114,7 @@ class _FullWebsiteAuditScreenState extends ConsumerState<FullWebsiteAuditScreen>
       Text("A complete analysis of your site's SEO, performance, accessibility, and user experience".tr,
           style: tw(16, 24, color: dark ? AppColors.gray400 : AppColors.gray600)),
       const SizedBox(height: 32),
-      Row(children: [
+      PhoneStack(gap: 8, children: [
         _MainTabButton(
           label: 'Audit History'.tr,
           active: _main == _MainTab.history,

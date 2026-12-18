@@ -405,7 +405,7 @@ class ProfileAvatar extends StatelessWidget {
                   ),
           ),
           AnimatedOpacity(
-            opacity: hover || uploading ? 1 : 0,
+            opacity: hover || uploading || kTouchUi ? 1 : 0,
             duration: const Duration(milliseconds: 150),
             child: Container(
               decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x66000000)),

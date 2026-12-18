@@ -622,7 +622,7 @@ class _ImagePreview extends StatelessWidget {
             ),
           ),
           AnimatedOpacity(
-            opacity: hover ? 1 : 0,
+            opacity: hover || kTouchUi ? 1 : 0,
             duration: const Duration(milliseconds: 150),
             child: ColoredBox(
               color: const Color(0x66000000),

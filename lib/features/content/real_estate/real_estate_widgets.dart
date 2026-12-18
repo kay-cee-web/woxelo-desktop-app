@@ -112,7 +112,7 @@ class RePageHeader extends StatelessWidget {
     final dark = context.isDark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 48),
-      child: Row(children: [
+      child: PhoneStack(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Breadcrumb(items: crumbs),
@@ -128,9 +128,10 @@ class RePageHeader extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 16),
-        _HeaderPill(button: secondary, primary: false),
-        const SizedBox(width: 12),
-        _HeaderPill(button: primary, primary: true),
+        Wrap(spacing: 12, runSpacing: 8, children: [
+          _HeaderPill(button: secondary, primary: false),
+          _HeaderPill(button: primary, primary: true),
+        ]),
       ]),
     );
   }
@@ -173,7 +174,7 @@ class _HeaderPill extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(button.icon, size: 20, color: fg),
             const SizedBox(width: 8),
-            Text(button.label, style: twText(14, weight: FontWeight.w600, color: fg)),
+            Flexible(child: Text(button.label, style: twText(14, weight: FontWeight.w600, color: fg))),
           ]),
         );
       },
@@ -729,13 +730,13 @@ Future<T?> showRealEstateDrawer<T>(BuildContext context,
     barrierDismissible: false,
     barrierColor: const Color(0x80000000),
     transitionDuration: const Duration(milliseconds: 300),
-    pageBuilder: (context, _, _) => Align(
+    pageBuilder: (context, _, _) => SafeArea(child: Align(
       alignment: Alignment.centerRight,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 768),
         child: SizedBox.expand(child: Builder(builder: builder)),
       ),
-    ),
+    )),
     transitionBuilder: (context, animation, _, child) {
       final curved = CurvedAnimation(parent: animation, curve: Curves.easeOut);
       return switch (entrance) {

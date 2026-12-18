@@ -14,6 +14,7 @@ import 'package:woxelo_desktop/features/projects/react_projects_controller.dart'
 import 'package:woxelo_desktop/features/projects/widgets/react_project_card.dart';
 import 'package:woxelo_desktop/features/shell/data/shell_data.dart';
 import 'package:woxelo_desktop/features/shell/package_flags.dart';
+import 'package:woxelo_desktop/features/shell/sidebar.dart' show Sidebar;
 
 /// No autopilots, and nothing ever sent.
 class _FakeAutopilots implements AutopilotApi {
@@ -145,6 +146,17 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
+  testWidgets('login screen fits a small phone', (tester) async {
+    await _pumpApp(tester, _SignedOut.new, size: const Size(360, 740));
+    expect(find.text('Welcome back'), findsOneWidget);
+    // The form scrolls; the button is reachable and works.
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.pump();
+    await tester.tap(find.text('Sign in'));
+    await tester.pump();
+    expect(find.text('Enter your email.'), findsOneWidget);
+  });
+
   testWidgets('signed in shows the shell, home and projects', (tester) async {
     await _pumpApp(tester, _SignedIn.new);
 
@@ -213,6 +225,77 @@ void main() {
     // Leave no poll timer running.
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('phone: the sidebar is a slide-in overlay that closes after navigating', (tester) async {
+    await _pumpApp(tester, _SignedIn.new, size: const Size(393, 852));
+    final router = ProviderScope.containerOf(tester.element(find.byType(WoxeloApp))).read(routerProvider);
+
+    // Closed at first (web: -translate-x-full below lg), header still usable.
+    expect(find.text("Macrid's Workspace"), findsOneWidget);
+    expect(find.text('Ada Lovelace').hitTestable(), findsNothing);
+
+    // The menu button opens it over the page.
+    await tester.tap(find.byTooltip('Toggle sidebar (Ctrl+B)'));
+    await _settle(tester);
+    expect(find.text('Ada Lovelace').hitTestable(), findsOneWidget);
+
+    // Choosing a page navigates and closes it (Sidebar.jsx handleNavigation).
+    await tester.tap(find.descendant(of: find.byType(Sidebar), matching: find.text('Projects')).first);
+    await _settle(tester);
+    expect(router.state.uri.path, '/react-projects');
+    expect(find.text('Ada Lovelace').hitTestable(), findsNothing);
+
+    // Bottom tabs: one tap to a section; Menu opens the sidebar.
+    await tester.tap(find.text('Live Chat').hitTestable());
+    await _settle(tester);
+    expect(router.state.uri.path, '/livechat');
+    await tester.tap(find.text('Home').hitTestable().last);
+    await _settle(tester);
+    expect(router.state.uri.path, '/');
+    await tester.tap(find.text('Menu').hitTestable());
+    await _settle(tester);
+    expect(find.text('Ada Lovelace').hitTestable(), findsOneWidget);
+    await tester.tapAt(const Offset(380, 500));
+    await _settle(tester);
+
+    // Tapping the backdrop closes it too.
+    await tester.tap(find.byTooltip('Toggle sidebar (Ctrl+B)'));
+    await _settle(tester);
+    await tester.tapAt(const Offset(380, 500));
+    await _settle(tester);
+    expect(find.text('Ada Lovelace').hitTestable(), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // Android phones: every sidebar page lays out without overflowing, at a
+  // typical (393 dp) and a small (360 dp) screen width.
+  for (final size in const [Size(393, 852), Size(360, 740)]) {
+    testWidgets('phone ${size.width.toInt()}dp: every sidebar page fits', (tester) async {
+      final problems = <String>[];
+      var route = '';
+      final old = FlutterError.onError;
+      FlutterError.onError = (d) {
+        final at = RegExp(r'lib/[^ ]+\.dart:\d+').firstMatch(d.toString())?[0] ?? '';
+        problems.add('$route: ${d.exceptionAsString().split('\n').first} @ $at');
+      };
+      addTearDown(() => FlutterError.onError = old);
+      await _pumpApp(tester, _SignedIn.new, size: size);
+      final router = ProviderScope.containerOf(tester.element(find.byType(WoxeloApp))).read(routerProvider);
+      for (final r in const ['/', '/all-projects', '/react-projects', '/templates', '/website-template', '/funnel-template',
+        '/mobile-app-template', '/gallery', '/integrations', '/livechat', '/settings', '/settings/plans-billing',
+        '/community-and-support', '/tutorial-videos', '/resell', '/blog-post-management', '/course-management',
+        '/product-management', '/real-estate-management', '/email-campaigns', '/contact-lists', '/email-automation',
+        '/mail-accounts', '/full-website-audit', '/ada-compliance', '/auto-pilot']) {
+        route = r;
+        router.go(r);
+        await _settle(tester);
+      }
+      FlutterError.onError = old;
+      expect(problems.toSet().toList(), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('shell survives the minimum window size', (tester) async {
     await _pumpApp(tester, _SignedIn.new, size: const Size(960, 640));

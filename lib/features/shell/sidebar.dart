@@ -58,7 +58,13 @@ class _SidebarState extends ConsumerState<Sidebar> {
     super.didUpdateWidget(old);
     if (old.location != widget.location) {
       _syncOpenGroups();
-      if (_onAutopilotRoute) _showAutopilot = true;
+      if (_onAutopilotRoute) {
+        _showAutopilot = true;
+      } else if (MediaQuery.sizeOf(context).width < 1024) {
+        // Narrow screens: the bottom tabs leave Autopilot without its Back
+        // button, so the menu follows the page instead of staying flipped.
+        _showAutopilot = false;
+      }
     }
   }
 

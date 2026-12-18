@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hoverable.dart';
 import '../../../core/widgets/popover.dart';
 import '../../../core/widgets/ui_kit.dart';
+import '../../../core/widgets/tw_breakpoints.dart';
 import '../../projects/widgets/react_project_card.dart' show SpinIcon, Tw, WoxeloDialogBusy, twText;
 
 /// Pieces shared by the four Email Marketing pages (mail-accounts,
@@ -210,7 +211,7 @@ class EmailPageHeader extends StatelessWidget {
       Breadcrumb(items: [Crumb(crumb)]),
       Padding(
         padding: const EdgeInsets.only(bottom: 32),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: PhoneStack(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: twText(36, lineHeight: 40, weight: FontWeight.w700, color: dark ? Tw.white : Tw.gray900)),
@@ -288,6 +289,9 @@ class EmailStatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // grid-cols-1 sm:grid-cols-2 lg:grid-cols-N.
+    final w = MediaQuery.sizeOf(context).width;
+    final columns = w >= 1024 ? this.columns : (w >= 640 ? (this.columns < 2 ? this.columns : 2) : 1);
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += columns) {
       if (rows.isNotEmpty) rows.add(const SizedBox(height: 16));
@@ -443,7 +447,11 @@ class SkeletonRows extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               decoration:
                   BoxDecoration(border: Border(bottom: BorderSide(color: dark ? Tw.darkBorder : Tw.gray100))),
-              child: Row(children: [
+              // Placeholder bars: cut off at the edge on a narrow screen.
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                child: Row(children: [
                 Container(
                     width: 16, height: 16, decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(4))),
                 for (final w in widths) ...[
@@ -452,6 +460,7 @@ class SkeletonRows extends StatelessWidget {
                       width: w, height: 12, decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(4))),
                 ],
               ]),
+              ),
             ),
           ),
       ]),
@@ -1172,12 +1181,12 @@ Future<T?> showEmailDialog<T>(
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, _) => _EmailDialogFrame(
+    pageBuilder: (context, _, _) => SafeArea(child: _EmailDialogFrame(
       alignment: alignment,
       padding: padding,
       barrierColor: barrierColor,
       child: Builder(builder: builder),
-    ),
+    )),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }

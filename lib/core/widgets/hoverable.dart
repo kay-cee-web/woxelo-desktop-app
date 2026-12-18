@@ -1,4 +1,12 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
+
+/// Phones and tablets: there is no pointer to hover with, so anything the web
+/// reveals on `group-hover:` (edit/delete buttons, cogs) is shown all the time.
+/// Reads the real OS (not defaultTargetPlatform, which is Android in widget
+/// tests) so the desktop build and its tests keep their hover behaviour.
+final bool kTouchUi = Platform.isAndroid || Platform.isIOS;
 
 /// A click target that knows when the pointer is over it, for the web app's
 /// `hover:` styles. Shows the hand cursor like a web button.

@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/popover.dart';
+import '../../../core/widgets/tw_breakpoints.dart';
 import '../../projects/widgets/react_project_card.dart' show Tw, WoxeloDialogBusy, twText;
 
 /// Pieces shared by the Live Chat screens: the extra Tailwind colours they
@@ -851,13 +852,13 @@ Future<T?> showLcDialog<T>(
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, _) => _LcDialogFrame(
+    pageBuilder: (context, _, _) => SafeArea(child: _LcDialogFrame(
       alignment: alignment,
       barrierColor: barrierColor,
       dismissOnBackdrop: dismissOnBackdrop,
       padding: padding,
       child: Builder(builder: builder),
-    ),
+    )),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }
@@ -1002,7 +1003,7 @@ class LcPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    return Row(children: [
+    return PhoneStack(children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: twText(30, lineHeight: 36, weight: FontWeight.w700, color: dark ? Tw.white : Tw.gray900)),

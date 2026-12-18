@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/form_widgets.dart';
+import '../../../core/widgets/hoverable.dart' show kTouchUi;
 import '../auth_controller.dart';
 import '../widgets/auth_ui.dart';
 
@@ -19,7 +20,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _remember = false;
+  // Phone apps stay signed in unless told otherwise; desktop matches the web.
+  bool _remember = kTouchUi;
   bool _loading = false;
   String? _alert;
   Map<String, String> _errors = {};
@@ -83,7 +85,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           hint: 'you@company.com',
           error: _errors['email'],
           enabled: !_loading,
-          autofocus: true,
+          autofocus: !kTouchUi, // Phones: no keyboard popping up on arrival.
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
           onChanged: (_) => _clear('email'),

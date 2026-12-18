@@ -182,7 +182,7 @@ class _AllProjectsScreenState extends ConsumerState<AllProjectsScreen> {
       Text('Manage all your website and mobile app projects'.tr,
           style: twText(16, color: dark ? Tw.gray400 : Tw.gray700)),
       const SizedBox(height: 32),
-      Row(children: [
+      PhoneStack(phoneStretch: true, gap: 12, children: [
         Expanded(child: _searchBox(dark)),
         const SizedBox(width: 16),
         SizedBox(
@@ -241,7 +241,7 @@ class _AllProjectsScreenState extends ConsumerState<AllProjectsScreen> {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const SpinIcon(size: 32, color: Tw.primary700),
             const SizedBox(width: 12),
-            Text('Loading projects...'.tr, style: twText(16, color: dark ? Tw.gray400 : Tw.gray600)),
+            Flexible(child: Text('Loading projects...'.tr, style: twText(16, color: dark ? Tw.gray400 : Tw.gray600))),
           ]),
         )
       else ...[

@@ -78,23 +78,33 @@ class AuthShell extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: LayoutBuilder(builder: (context, box) {
+        body: SafeArea(
+          child: LayoutBuilder(builder: (context, box) {
           final wide = box.maxWidth > 960;
           final compact = box.maxWidth <= 1200;
+          // Phones: the hint text gives way so the logo and button fit.
+          final phone = box.maxWidth < 480;
           return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (wide) Expanded(flex: 52, child: _BrandSide(compact: compact)),
             Expanded(
               flex: 48,
               child: Padding(
-                padding: wide ? const EdgeInsets.fromLTRB(40, 28, 40, 32) : const EdgeInsets.fromLTRB(24, 20, 24, 28),
+                padding: wide
+                    ? const EdgeInsets.fromLTRB(40, 28, 40, 32)
+                    : (phone ? const EdgeInsets.fromLTRB(16, 12, 16, 16) : const EdgeInsets.fromLTRB(24, 20, 24, 28)),
                 child: Column(children: [
                   // panelTop: hint + outline button on the right (logo left when narrow).
                   SizedBox(
                     height: 40,
                     child: Row(children: [
-                      if (!wide) Image.asset('assets/images/logo-light.png', height: 36),
+                      if (!wide)
+                        Flexible(
+                          child: Image.asset('assets/images/logo-light.png',
+                              height: phone ? 30 : 36, fit: BoxFit.contain, alignment: Alignment.centerLeft),
+                        ),
                       const Spacer(),
-                      if (topHint != null) Text(topHint!, style: authText(color: AuthColors.muted)),
+                      if (topHint != null && !phone)
+                        Flexible(child: Text(topHint!, overflow: TextOverflow.ellipsis, style: authText(color: AuthColors.muted))),
                       if (topLinkLabel != null) ...[
                         const SizedBox(width: 10),
                         _OutlineButton(label: topLinkLabel!, onTap: () => context.go(topLinkPath!)),
@@ -112,12 +122,14 @@ class AuthShell extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (legal) const _Legal(),
+                  // Hidden while the on-screen keyboard is up, so the form keeps the room.
+                  if (legal && MediaQuery.viewInsetsOf(context).bottom == 0) const _Legal(),
                 ]),
               ),
             ),
           ]);
-        }),
+          }),
+        ),
       ),
     );
   }
@@ -518,7 +530,7 @@ class SocialAuthButtons extends StatelessWidget {
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   SvgPicture.string(svg, width: 18, height: 18),
                   const SizedBox(width: 10),
-                  Text(label, style: authText(size: 15, weight: FontWeight.w600)),
+                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: authText(size: 15, weight: FontWeight.w600))),
                 ]),
               ),
             ),

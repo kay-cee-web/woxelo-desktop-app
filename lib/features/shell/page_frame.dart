@@ -4,9 +4,12 @@ import '../../core/i18n/i18n.dart';
 import '../../core/navigation/app_links.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/hoverable.dart';
+import '../../core/widgets/tw_breakpoints.dart';
 import '../auth/widgets/auth_ui.dart' show placeholderSpans;
 
-/// PAGE_INSET: `px-4 sm:px-6 lg:px-8` — always lg on a desktop window.
+export '../../core/widgets/tw_breakpoints.dart' show pageInset, isPhone, PhoneStack;
+
+/// PAGE_INSET at `lg`: the desktop window gutter.
 const kPageInset = 32.0;
 
 /// The content column of DashboardLayout: padded page (PAGE_INSET + pt-8)
@@ -25,7 +28,7 @@ class PageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inset = padded ? kPageInset : 0.0;
+    final inset = padded ? pageInset(context) : 0.0;
     return CustomScrollView(
       slivers: [
         if (children != null)
@@ -38,12 +41,15 @@ class PageFrame extends StatelessWidget {
           ...slivers!.map((s) => padded ? SliverPadding(padding: EdgeInsets.symmetric(horizontal: inset), sliver: s) : s),
         ],
         if (footer)
-          const SliverFillRemaining(
+          SliverFillRemaining(
             hasScrollBody: false,
             fillOverscroll: false,
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: Padding(padding: EdgeInsets.symmetric(horizontal: kPageInset), child: AppFooter()),
+              child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: pageInset(context)).copyWith(
+                      bottom: MediaQuery.paddingOf(context).bottom),
+                  child: const AppFooter()),
             ),
           ),
       ],
@@ -71,8 +77,13 @@ class AppFooter extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 24),
       // flex sm:justify-between: copyright left, links right; the copyright
       // line wraps rather than pushing the links off a narrow window.
-      child: Row(children: [
-        Expanded(
+      child: Flex(
+          // Footer.jsx: `flex flex-col sm:flex-row` — stacked on phones.
+          direction: isPhone(context) ? Axis.vertical : Axis.horizontal,
+          crossAxisAlignment: isPhone(context) ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          children: [
+        Flexible(
+          fit: isPhone(context) ? FlexFit.loose : FlexFit.tight,
           child: Text.rich(TextSpan(style: TextStyle(fontSize: 14, color: text), children: placeholderSpans(
               '@ {year} {brand} All rights reserved.'.trf({'year': DateTime.now().year}), {
           'brand': WidgetSpan(
@@ -91,7 +102,7 @@ class AppFooter extends StatelessWidget {
           ),
         }))),
         ),
-        const SizedBox(width: 24),
+        const SizedBox(width: 24, height: 12),
         Wrap(spacing: 24, runSpacing: 8, children: [
           link('Community and Support'.tr, () => AppLinks.open(context, '/community-and-support')),
           link('Terms and Condition'.tr, () => AppLinks.openExternal('https://www.woxelo.com/terms')),

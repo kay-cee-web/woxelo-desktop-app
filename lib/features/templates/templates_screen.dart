@@ -88,7 +88,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       Text('Start from a website, mobile app or sales funnel someone already built, then make it yours.'.tr,
           style: twText(14, color: dark ? Tw.gray400 : Tw.gray600)),
       const SizedBox(height: 24),
-      Row(children: [
+      PhoneStack(phoneStretch: true, gap: 12, children: [
         // min-w-52 flex-1 sm:max-w-md
         Flexible(
           child: ConstrainedBox(
@@ -116,7 +116,10 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
         spacing: 12,
         runSpacing: 12,
         children: [
-          _ProductSwitch(type: _type, onPick: (t) => setState(() => _type = t)),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: _ProductSwitch(type: _type, onPick: (t) => setState(() => _type = t)),
+          ),
           TwButton(
             onTap: () => showNewTemplateDialog(context, product.type),
             height: 36,
@@ -128,8 +131,8 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(LucideIcons.plus, size: 16, color: dark ? Tw.white : Tw.gray900),
               const SizedBox(width: 4),
-              Text('Build a {noun} template'.trf({'noun': product.noun.tr}),
-                  style: twText(14, weight: FontWeight.w600, color: dark ? Tw.white : Tw.gray900)),
+              Flexible(child: Text('Build a {noun} template'.trf({'noun': product.noun.tr}),
+                  style: twText(14, weight: FontWeight.w600, color: dark ? Tw.white : Tw.gray900))),
             ]),
           ),
         ],

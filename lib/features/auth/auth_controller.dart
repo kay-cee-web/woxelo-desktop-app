@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_exception.dart';
@@ -18,6 +19,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     try {
       return await _repo.currentUser();
     } on ApiException catch (e) {
+      debugPrint('[session] launch check failed (unauthorized: ${e.isUnauthorized}): ${e.message}');
       if (e.isUnauthorized) {
         await _session.clear();
         return null;

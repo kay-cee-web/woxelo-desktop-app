@@ -720,10 +720,10 @@ class _ProductImagePreview extends StatelessWidget {
             errorWidget: (_, _, _) => ColoredBox(color: dark ? Tw.darkBg : Tw.gray100),
           ),
           AnimatedOpacity(
-            opacity: hover ? 1 : 0,
+            opacity: hover || kTouchUi ? 1 : 0,
             duration: const Duration(milliseconds: 150),
             child: IgnorePointer(
-              ignoring: !hover,
+              ignoring: !(hover || kTouchUi),
               child: ColoredBox(
                 color: const Color(0x66000000),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -791,7 +791,7 @@ class _OtherImageTile extends StatelessWidget {
             top: 4,
             right: 4,
             child: AnimatedOpacity(
-              opacity: hover ? 1 : 0,
+              opacity: hover || kTouchUi ? 1 : 0,
               duration: const Duration(milliseconds: 150),
               child: TwButton(
                 onTap: onRemove,

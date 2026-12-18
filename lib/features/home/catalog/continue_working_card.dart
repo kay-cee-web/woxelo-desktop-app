@@ -762,7 +762,7 @@ class _ProjectPreview extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 alignment: Alignment.bottomRight,
                 child: AnimatedOpacity(
-                  opacity: hover ? 1 : 0,
+                  opacity: hover || kTouchUi ? 1 : 0,
                   duration: const Duration(milliseconds: 150),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

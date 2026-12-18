@@ -204,7 +204,7 @@ class _PrimaryButton extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(color: hover ? Tw.primary700 : Tw.primary600, borderRadius: BorderRadius.circular(8)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(label, style: twText(14, weight: FontWeight.w600, color: Colors.white)),
+            Flexible(child: Text(label, style: twText(14, weight: FontWeight.w600, color: Colors.white))),
             if (trailing != null) ...[const SizedBox(width: 8), Icon(trailing, size: 16, color: Colors.white)],
           ]),
         ),

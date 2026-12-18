@@ -476,7 +476,7 @@ class _LinkCard extends StatelessWidget {
               const SizedBox(width: 8),
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 150),
-                opacity: hover ? 1 : 0,
+                opacity: hover || kTouchUi ? 1 : 0,
                 child: Icon(LucideIcons.arrowRight, size: 14, color: titleColor),
               ),
             ]),

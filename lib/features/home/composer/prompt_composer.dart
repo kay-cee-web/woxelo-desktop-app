@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hoverable.dart';
+import '../../../core/widgets/tw_breakpoints.dart';
 import '../builder/builder_modes.dart';
 import 'builder_models.dart';
 import 'composer_pill_dropdown.dart';
@@ -278,7 +279,8 @@ class _PromptComposerState extends State<PromptComposer> {
   Widget _actions(bool dark, bool expanded) {
     final showModel = expanded && modeSupportsModel(widget.activeModeId);
     final showPlatform = expanded && modeSupportsPlatform(widget.activeModeId);
-    final showHint = expanded && !widget.mode.isUrl;
+    // The keyboard hint means nothing on a phone's on-screen keyboard.
+    final showHint = expanded && !widget.mode.isUrl && !kTouchUi && !isPhone(context);
 
     final left = <Widget>[
       if (showModel)
@@ -329,14 +331,18 @@ class _PromptComposerState extends State<PromptComposer> {
         children: [
           if (expanded)
             Flexible(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < left.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    left[i],
+              // Narrow windows scroll the pills sideways instead of overflowing.
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < left.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      left[i],
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           if (expanded) const SizedBox(width: 8),

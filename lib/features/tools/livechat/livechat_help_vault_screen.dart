@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/form_widgets.dart';
+import '../../../core/widgets/hoverable.dart' show kTouchUi;
 import '../../../core/widgets/ui_kit.dart';
 import '../../content/blog/blog_html.dart' show htmlToMarkdown, markdownToHtml;
 import '../../projects/widgets/react_project_card.dart' show Tw, TwButton, twText;
@@ -676,7 +677,7 @@ class _FaqCardState extends State<_FaqCard> {
             ),
             const SizedBox(width: 12),
             AnimatedOpacity(
-              opacity: hover ? 1 : 0,
+              opacity: hover || kTouchUi ? 1 : 0,
               duration: const Duration(milliseconds: 150),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 action(LucideIcons.chevronUp, 'Move up'.tr,
@@ -716,17 +717,30 @@ class _FaqCardState extends State<_FaqCard> {
         builder: (context, _, _) => MouseRegion(
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
-          child: Draggable<int>(
-            data: widget.index,
-            maxSimultaneousDrags: widget.isSwapping ? 0 : 1,
-            onDragStarted: () => widget.onDragStart(widget.index),
-            onDragEnd: (_) => widget.onDragEnd(),
-            feedback: Material(
-              type: MaterialType.transparency,
-              child: SizedBox(width: box.maxWidth, child: Opacity(opacity: .85, child: _card(context, hover: true, feedback: true))),
-            ),
-            child: _card(context, hover: _hover),
-          ),
+          // Touch: press and hold to pick a card up, so a plain swipe still scrolls.
+          child: kTouchUi
+              ? LongPressDraggable<int>(
+                  data: widget.index,
+                  maxSimultaneousDrags: widget.isSwapping ? 0 : 1,
+                  onDragStarted: () => widget.onDragStart(widget.index),
+                  onDragEnd: (_) => widget.onDragEnd(),
+                  feedback: Material(
+                    type: MaterialType.transparency,
+                    child: SizedBox(width: box.maxWidth, child: Opacity(opacity: .85, child: _card(context, hover: true, feedback: true))),
+                  ),
+                  child: _card(context, hover: _hover),
+                )
+              : Draggable<int>(
+                  data: widget.index,
+                  maxSimultaneousDrags: widget.isSwapping ? 0 : 1,
+                  onDragStarted: () => widget.onDragStart(widget.index),
+                  onDragEnd: (_) => widget.onDragEnd(),
+                  feedback: Material(
+                    type: MaterialType.transparency,
+                    child: SizedBox(width: box.maxWidth, child: Opacity(opacity: .85, child: _card(context, hover: true, feedback: true))),
+                  ),
+                  child: _card(context, hover: _hover),
+                ),
         ),
       );
     });

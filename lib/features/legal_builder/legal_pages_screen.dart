@@ -819,9 +819,9 @@ class _LegalPagesScreenState extends ConsumerState<LegalPagesScreen> {
                   right: 8,
                   bottom: 12,
                   child: IgnorePointer(
-                    ignoring: !hover,
+                    ignoring: !(hover || kTouchUi),
                     child: AnimatedOpacity(
-                      opacity: hover ? 1 : 0,
+                      opacity: hover || kTouchUi ? 1 : 0,
                       duration: const Duration(milliseconds: 200),
                       child: Row(children: [
                         Expanded(

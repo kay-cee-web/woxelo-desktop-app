@@ -933,7 +933,7 @@ class _ImageSlot extends StatelessWidget {
               ),
               Positioned.fill(
                 child: AnimatedOpacity(
-                  opacity: hover ? 1 : 0,
+                  opacity: hover || kTouchUi ? 1 : 0,
                   duration: const Duration(milliseconds: 150),
                   child: Container(
                     color: const Color(0x66000000),

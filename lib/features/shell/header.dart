@@ -27,9 +27,11 @@ class AppHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dark = context.isDark;
+    // Phones: tighter gutters so the icons stay on screen; the switcher shrinks.
+    final phone = MediaQuery.sizeOf(context).width < 640;
     return Container(
       height: kTopBarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: phone ? 8 : 24),
       decoration: BoxDecoration(
         color: dark ? AppColors.darkPage : Colors.white,
         border: Border(bottom: BorderSide(color: dark ? AppColors.darkBorder : AppColors.topBarBorder)),
@@ -46,13 +48,12 @@ class AppHeader extends ConsumerWidget {
               child: Icon(LucideIcons.menu, size: 20, color: dark ? AppColors.gray300 : AppColors.gray600),
             ),
           ),
-          const SizedBox(width: 24),
-          const _WorkspaceSwitcher(),
-          const Spacer(),
+          SizedBox(width: phone ? 4 : 24),
+          const Expanded(child: Align(alignment: Alignment.centerLeft, child: _WorkspaceSwitcher())),
           const _LiveChatPeek(),
-          const SizedBox(width: 8),
+          SizedBox(width: phone ? 2 : 8),
           const _Announcements(),
-          const SizedBox(width: 8),
+          SizedBox(width: phone ? 4 : 8),
           const _ProfileMenu(),
         ],
       ),
@@ -95,12 +96,14 @@ class _WorkspaceSwitcher extends ConsumerWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             _WorkspaceIcon(icon: active?.icon),
             const SizedBox(width: 8),
-            ConstrainedBox(
+            Flexible(
+              child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 140),
               child: Text(active?.name ?? 'Select workspace'.tr,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 15, fontWeight: FontWeight.w500, color: dark ? Colors.white : AppColors.gray900)),
+            ),
             ),
             const SizedBox(width: 8),
             AnimatedRotation(
@@ -310,7 +313,7 @@ class _WorkspaceRow extends StatelessWidget {
           ),
           // Settings cog, shown on row hover (opacity-0 group-hover:opacity-100).
           AnimatedOpacity(
-            opacity: hover ? 1 : 0,
+            opacity: hover || kTouchUi ? 1 : 0,
             duration: const Duration(milliseconds: 150),
             child: Hoverable(
               tooltip: '{name} settings'.trf({'name': workspace.name}),

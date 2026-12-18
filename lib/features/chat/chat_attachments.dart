@@ -452,7 +452,7 @@ Future<void> showImageLightbox(BuildContext context, String url, {String alt = /
     barrierColor: Colors.transparent,
     barrierLabel: alt.tr,
     transitionDuration: const Duration(milliseconds: 120),
-    pageBuilder: (context, _, _) => ImageLightbox(src: url, alt: alt, onClose: () => Navigator.of(context).maybePop()),
+    pageBuilder: (context, _, _) => SafeArea(child: ImageLightbox(src: url, alt: alt, onClose: () => Navigator.of(context).maybePop())),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }

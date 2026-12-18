@@ -286,13 +286,15 @@ class _ToolbarBtn extends StatelessWidget {
         builder: (hover) => Container(
           constraints: const BoxConstraints(minWidth: 28),
           height: 32,
-          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: hover ? (dark ? Tw.darkBorder : Tw.gray100) : null,
             borderRadius: BorderRadius.circular(4),
           ),
-          child: icon != null
+          // widthFactor 1: as wide as the label, never the whole toolbar row.
+          child: Center(
+            widthFactor: 1,
+            child: icon != null
               ? Icon(icon, size: 14, color: color)
               : Text(label!,
                   style: twText(14,
@@ -304,6 +306,7 @@ class _ToolbarBtn extends StatelessWidget {
                               ? TextDecoration.lineThrough
                               : null)
                       .copyWith(fontStyle: italic ? FontStyle.italic : null)),
+          ),
         ),
       ),
     );

@@ -859,7 +859,7 @@ Future<T?> showWoxeloDialog<T>(BuildContext context,
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 120),
-    pageBuilder: (context, _, _) => _DialogFrame(barrierColor: barrierColor, child: Builder(builder: builder)),
+    pageBuilder: (context, _, _) => SafeArea(child: _DialogFrame(barrierColor: barrierColor, child: Builder(builder: builder))),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }
@@ -1572,7 +1572,7 @@ class _ReactProjectCardState extends ConsumerState<ReactProjectCard> with _Delet
                     child: Hoverable(
                       onTap: () => ProjectCardActions.editWithAi(context, project),
                       builder: (_) => AnimatedOpacity(
-                        opacity: hover ? 1 : 0,
+                        opacity: hover || kTouchUi ? 1 : 0,
                         duration: const Duration(milliseconds: 150),
                         child: Container(
                           color: Tw.black.withValues(alpha: .3),
@@ -1968,7 +1968,7 @@ class NewProjectMenu extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: fg),
           const SizedBox(width: 8),
-          Text(label, style: twText(14, weight: FontWeight.w600, color: fg)),
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: twText(14, weight: FontWeight.w600, color: fg))),
           const SizedBox(width: 8),
           AnimatedRotation(
             turns: open ? .5 : 0,

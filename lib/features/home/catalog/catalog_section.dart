@@ -10,6 +10,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/hoverable.dart';
 import '../../../core/widgets/popover.dart';
+import '../../../core/widgets/tw_breakpoints.dart';
 import '../../auth/auth_controller.dart';
 import '../../projects/widgets/react_project_card.dart';
 import '../builder/builder_modes.dart';
@@ -187,27 +188,43 @@ class SectionSwitchBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = context.isDark;
     final rule = BorderSide(color: dark ? Tw.gray800 : Tw.gray200);
+    final tabRow = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (var i = 0; i < tabs.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          _TabPill(label: tabs[i].label, active: tabs[i].id == active, onTap: () => onChange(tabs[i].id)),
+        ],
+      ]),
+    );
+    final actionRow = Row(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 0; i < actions.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        actions[i],
+      ],
+    ]);
+    // Phones: the tabs get the whole width and the actions sit under them.
+    if (MediaQuery.sizeOf(context).width < 640) {
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: pageInset(context), vertical: 10),
+        decoration: BoxDecoration(border: Border(top: rule, bottom: rule)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          tabRow,
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SingleChildScrollView(scrollDirection: Axis.horizontal, child: actionRow),
+          ],
+        ]),
+      );
+    }
     return Container(
       height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: EdgeInsets.symmetric(horizontal: pageInset(context)),
       decoration: BoxDecoration(border: Border(top: rule, bottom: rule)),
       child: Row(children: [
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(children: [
-              for (var i = 0; i < tabs.length; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                _TabPill(label: tabs[i].label, active: tabs[i].id == active, onTap: () => onChange(tabs[i].id)),
-              ],
-            ]),
-          ),
-        ),
+        Expanded(child: tabRow),
         const SizedBox(width: 16),
-        for (var i = 0; i < actions.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          actions[i],
-        ],
+        actionRow,
       ]),
     );
   }
@@ -567,13 +584,12 @@ class _CatalogProjectCardState extends ConsumerState<CatalogProjectCard> {
                 right: 8,
                 bottom: 16,
                 child: IgnorePointer(
-                  ignoring: !hover,
+                  ignoring: !(hover || kTouchUi),
                   child: AnimatedOpacity(
-                    opacity: hover ? 1 : 0,
+                    opacity: hover || kTouchUi ? 1 : 0,
                     duration: const Duration(milliseconds: 300),
-                    child: Row(
-                      mainAxisAlignment: showCustomEdit ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
-                      children: [
+                    child: Builder(builder: (context) {
+                      final buttons = [
                         if (showCustomEdit)
                           hoverButton(
                             icon: isWebToApp ? LucideIcons.settings : LucideIcons.squarePen,
@@ -587,8 +603,21 @@ class _CatalogProjectCardState extends ConsumerState<CatalogProjectCard> {
                           primary: true,
                           onTap: () => ProjectCardActions.editWithAi(context, project),
                         ),
-                      ],
-                    ),
+                      ];
+                      if (!kTouchUi) {
+                        return Row(
+                          mainAxisAlignment: showCustomEdit ? MainAxisAlignment.spaceBetween : MainAxisAlignment.center,
+                          children: buttons,
+                        );
+                      }
+                      // A narrow phone card shrinks the pair rather than overflowing.
+                      return FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          for (final (i, b) in buttons.indexed) ...[if (i > 0) const SizedBox(width: 8), b],
+                        ]),
+                      );
+                    }),
                   ),
                 ),
               ),
@@ -863,7 +892,7 @@ class _ReactTemplateGalleryState extends ConsumerState<ReactTemplateGallery> {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const SpinIcon(size: 32, color: Tw.primary700),
           const SizedBox(width: 12),
-          Text('Loading templates...'.tr, style: twText(16, color: dark ? Tw.gray400 : Tw.gray600)),
+          Flexible(child: Text('Loading templates...'.tr, style: twText(16, color: dark ? Tw.gray400 : Tw.gray600))),
         ]),
       );
     } else if (visible.isNotEmpty) {

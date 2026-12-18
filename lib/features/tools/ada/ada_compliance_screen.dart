@@ -234,7 +234,7 @@ class _AdaComplianceScreenState extends ConsumerState<AdaComplianceScreen> {
           builder: (_) => Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(LucideIcons.plus, size: 20, color: Tw.white),
             const SizedBox(width: 8),
-            Text('Create Accessibility Widget'.tr, style: twText(14, weight: FontWeight.w600, color: Tw.white)),
+            Flexible(child: Text('Create Accessibility Widget'.tr, style: twText(14, weight: FontWeight.w600, color: Tw.white))),
           ]),
         ),
       ],
@@ -333,10 +333,10 @@ class _AdaComplianceScreenState extends ConsumerState<AdaComplianceScreen> {
               ),
           ]),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('Search:'.tr, style: muted),
+            if (!isPhone(context)) Text('Search:'.tr, style: muted),
             const SizedBox(width: 8),
             SizedBox(
-              width: 224,
+              width: isPhone(context) ? 150 : 224,
               child: AdaInput(
                 controller: _search,
                 style: AdaFieldStyle.toolbar,

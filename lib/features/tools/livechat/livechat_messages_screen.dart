@@ -1830,7 +1830,14 @@ class _MessageBubbleState extends State<_MessageBubble> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
-      child: Row(
+      // Touch: press and hold a message to show (or hide) its actions.
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onLongPress: () {
+          HapticFeedback.selectionClick();
+          setState(() => _hover = !_hover);
+        },
+        child: Row(
         mainAxisAlignment: own ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: own
@@ -1856,6 +1863,7 @@ class _MessageBubbleState extends State<_MessageBubble> {
                 if (!deleted) ...[actions, const SizedBox(width: 6)],
                 Flexible(child: column),
               ],
+        ),
       ),
     );
   }

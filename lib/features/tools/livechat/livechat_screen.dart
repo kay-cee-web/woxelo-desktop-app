@@ -342,10 +342,10 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen> {
                   ),
               ]),
               Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('Search:'.tr, style: twText(14, color: dark ? Tw.gray400 : Tw.gray500)),
+                if (!isPhone(context)) Text('Search:'.tr, style: twText(14, color: dark ? Tw.gray400 : Tw.gray500)),
                 const SizedBox(width: 8),
                 SizedBox(
-                  width: 224,
+                  width: isPhone(context) ? 150 : 224,
                   child: LcInput(
                     controller: _search,
                     tone: LcInputTone.white,

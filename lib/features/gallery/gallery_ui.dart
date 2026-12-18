@@ -69,13 +69,13 @@ Future<T?> showGalleryOverlay<T>(
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 120),
-    pageBuilder: (context, _, _) => _OverlayFrame(
+    pageBuilder: (context, _, _) => SafeArea(child: _OverlayFrame(
       barrierColor: barrierColor,
       dismissOnBarrier: dismissOnBarrier,
       padding: padding,
       lift: lift,
       child: Builder(builder: builder),
-    ),
+    )),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }

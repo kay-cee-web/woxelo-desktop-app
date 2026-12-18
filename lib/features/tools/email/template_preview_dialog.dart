@@ -30,7 +30,7 @@ Future<void> showTemplatePreview(
       barrierDismissible: false,
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 150),
-      pageBuilder: (_, _, _) => TemplatePreviewDialog(template: template, onUse: onUse, usingId: usingId),
+      pageBuilder: (_, _, _) => SafeArea(child: TemplatePreviewDialog(template: template, onUse: onUse, usingId: usingId)),
       transitionBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
     );
 

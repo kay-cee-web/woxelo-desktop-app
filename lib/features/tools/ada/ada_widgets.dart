@@ -247,13 +247,13 @@ Future<T?> showAdaDialog<T>(
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 150),
-    pageBuilder: (context, _, _) => _AdaDialogFrame(
+    pageBuilder: (context, _, _) => SafeArea(child: _AdaDialogFrame(
       alignment: alignment,
       padding: padding,
       barrierColor: barrierColor,
       dismissOnBarrier: dismissOnBarrier,
       child: Builder(builder: builder),
-    ),
+    )),
     transitionBuilder: (context, animation, _, child) => FadeTransition(opacity: animation, child: child),
   );
 }
