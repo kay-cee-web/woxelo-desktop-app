@@ -10,6 +10,7 @@ import 'package:woxelo_desktop/features/settings/account/account_api.dart';
 import 'package:woxelo_desktop/features/settings/account/license_code_box.dart';
 import 'package:woxelo_desktop/features/settings/panels/change_password_panel.dart';
 import 'package:woxelo_desktop/features/settings/panels/danger_zone_panel.dart';
+import 'package:woxelo_desktop/features/settings/panels/delete_account_panel.dart';
 import 'package:woxelo_desktop/features/settings/panels/resell_panel.dart';
 
 class _FakeAuth extends AuthController {
@@ -27,7 +28,8 @@ class _FakeAccount implements AccountApi {
 
   final bool fail;
   final passwordCalls = <(int?, String, String)>[];
-  int deletes = 0;
+  int codeRequests = 0;
+  final deleteCodes = <String>[];
 
   @override
   Future<String> updatePassword({required int? userId, required String currentPassword, required String newPassword}) async {
@@ -37,9 +39,15 @@ class _FakeAccount implements AccountApi {
   }
 
   @override
-  Future<void> deleteAccount() async {
-    deletes++;
+  Future<void> requestAccountDeletion() async {
+    codeRequests++;
     if (fail) throw const ApiException('Cannot delete right now');
+  }
+
+  @override
+  Future<void> confirmAccountDeletion(String code) async {
+    deleteCodes.add(code);
+    if (code != '123456') throw const ApiException('That code is wrong.');
   }
 }
 
@@ -164,48 +172,75 @@ void main() {
         final auth = _FakeAuth();
         await _pump(tester, const DangerZonePanel(), dark: dark, auth: auth, account: _FakeAccount());
         expect(find.text('Danger Zone'), findsOneWidget);
-        expect(find.text('Deleting your account permanently removes all data and cannot be recovered.'),
-            findsOneWidget);
+        expect(find.text('Go to Delete Account'), findsOneWidget);
         await _tap(tester, find.text('Logout'));
         expect(auth.logouts, 1);
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('delete account confirms, toasts, then signs out', (tester) async {
+    });
+
+    group('DeleteAccountPanel ($mode)', () {
+      const email = 'ada@example.com';
+
+      testWidgets('emails a code, keeps the dialog on a wrong one, then signs out', (tester) async {
         final auth = _FakeAuth();
         final account = _FakeAccount();
-        await _pump(tester, const DangerZonePanel(), dark: dark, auth: auth, account: account);
-        await _tap(tester, find.text('Delete Account'));
+        await _pump(tester, const DeleteAccountPanel(), dark: dark, auth: auth, account: account);
+        await _tap(tester, find.text('Delete my account'));
         expect(find.text('Delete Account?'), findsOneWidget);
-        await _tap(tester, find.text('Yes, delete'));
-        expect(account.deletes, 1);
-        expect(find.text('Delete Account?'), findsNothing);
-        expect(find.text('Account deleted. Logging out...'), findsOneWidget);
+
+        await tester.enterText(_field(email), 'someone@else.com');
+        await _wait(tester);
+        await _tap(tester, find.text('Send code'));
+        expect(account.codeRequests, 0, reason: 'disabled until the email matches');
+
+        await tester.enterText(_field(email), ' Ada@Example.com ');
+        await _wait(tester);
+        await _tap(tester, find.text('Send code'));
+        expect(account.codeRequests, 1);
+        expect(find.text('Check your email'), findsOneWidget);
+
+        await _tap(tester, find.text('Resend code'));
+        expect(account.codeRequests, 2);
+        expect(find.text('A new code has been sent.'), findsOneWidget);
+
+        await tester.enterText(_field('Enter code'), '000000');
+        await _wait(tester);
+        await _tap(tester, find.text('Delete account'));
+        expect(find.text('That code is wrong.'), findsOneWidget);
         expect(auth.logouts, 0);
+
+        await tester.enterText(_field('Enter code'), ' 123456 ');
+        await _wait(tester);
+        await _tap(tester, find.text('Delete account'));
+        expect(account.deleteCodes, ['000000', '123456']);
+        expect(find.text('Check your email'), findsNothing);
+        expect(find.text('Account deleted. Logging out...'), findsOneWidget);
         await _wait(tester);
         expect(auth.logouts, 1);
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('delete account failure keeps the session', (tester) async {
-        final auth = _FakeAuth();
-        await _pump(tester, const DangerZonePanel(), dark: dark, auth: auth, account: _FakeAccount(fail: true));
-        await _tap(tester, find.text('Delete Account'));
-        await _tap(tester, find.text('Yes, delete'));
+      testWidgets('shows why the code could not be sent', (tester) async {
+        final account = _FakeAccount(fail: true);
+        await _pump(tester, const DeleteAccountPanel(), dark: dark, account: account);
+        await _tap(tester, find.text('Delete my account'));
+        await tester.enterText(_field(email), email);
+        await _wait(tester);
+        await _tap(tester, find.text('Send code'));
         expect(find.text('Cannot delete right now'), findsOneWidget);
-        await _wait(tester);
-        await _wait(tester);
-        expect(auth.logouts, 0);
+        expect(find.text('Check your email'), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('cancel closes the modal without deleting', (tester) async {
+      testWidgets('cancel closes the dialog without calling the server', (tester) async {
         final account = _FakeAccount();
-        await _pump(tester, const DangerZonePanel(), dark: dark, account: account);
-        await _tap(tester, find.text('Delete Account'));
+        await _pump(tester, const DeleteAccountPanel(), dark: dark, account: account);
+        await _tap(tester, find.text('Delete my account'));
         await _tap(tester, find.text('Cancel'));
         expect(find.text('Delete Account?'), findsNothing);
-        expect(account.deletes, 0);
+        expect(account.codeRequests, 0);
         expect(tester.takeException(), isNull);
       });
     });

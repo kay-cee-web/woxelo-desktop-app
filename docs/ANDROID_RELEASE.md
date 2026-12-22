@@ -14,9 +14,10 @@ touching anything Android-related.
 
 1. **Bump the version** in `pubspec.yaml`:
    ```yaml
-   version: 1.1.1+3   # name+versionCode. The +number MUST go up on every Play upload.
+   version: 1.1.1+4   # name+versionCode. The +number MUST go up on every Play upload.
    ```
-   Last uploaded/built: `1.1.0+2`.
+   Last built: `1.1.0+3` (22 December 2026), which adds Delete Account. Update this line after
+   each build, and note here once it is uploaded to Play.
 2. **Check the code:** `flutter analyze` and `flutter test` must both be clean.
 3. **Build the bundle:**
    ```
@@ -86,7 +87,10 @@ play.google.com/console → **Create app** (first time only): name *Woxelo*, typ
   - Personal info: name, email address (account management)
   - Photos/files the user uploads (gallery, products, blog images)
   - Messages: live chat messages, AI prompts (app functionality)
-  - Data is encrypted in transit (HTTPS); users can request deletion via support
+  - Data is encrypted in transit (HTTPS); users can delete their account in the app
+    (Settings → Delete Account)
+- **Account deletion URL:** Data safety also asks for a web link. Use the landing site's
+  `/delete-account` page.
 - **News app / Government / Financial features / Health:** No.
 
 ## 4. App icon

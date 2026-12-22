@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/i18n/i18n.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/hoverable.dart';
 import '../projects/widgets/react_project_card.dart' show SpinIcon, Tw, showWoxeloDialog, twText;
@@ -540,96 +541,214 @@ class SettingsStatusBadge extends StatelessWidget {
 
 // ── Delete account modal ─────────────────────────────────────────────────────
 
-/// DeleteModal. [onConfirm] runs while the dialog shows its spinner; the
-/// dialog closes when it completes. True when confirmed.
-Future<bool> showDeleteAccountDialog(BuildContext context, {required Future<void> Function() onConfirm}) async =>
+/// DeleteModal: the person types their email to have a code sent, then enters
+/// the code. True once [onConfirm] has deleted the account; a failure keeps the
+/// dialog open with the message, so a wrong code can be retyped.
+Future<bool> showDeleteAccountDialog(
+  BuildContext context, {
+  required String email,
+  required Future<void> Function() onRequestCode,
+  required Future<void> Function(String code) onConfirm,
+}) async =>
     await showWoxeloDialog<bool>(
       context,
       barrierColor: const Color(0x80000000),
-      builder: (_) => _DeleteAccountDialog(onConfirm: onConfirm),
+      builder: (_) => _DeleteAccountDialog(email: email, onRequestCode: onRequestCode, onConfirm: onConfirm),
     ) ??
     false;
 
 class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog({required this.onConfirm});
+  const _DeleteAccountDialog({required this.email, required this.onRequestCode, required this.onConfirm});
 
-  final Future<void> Function() onConfirm;
+  final String email;
+  final Future<void> Function() onRequestCode;
+  final Future<void> Function(String code) onConfirm;
 
   @override
   State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
 }
 
 class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _typed = TextEditingController();
+  final _code = TextEditingController();
+  bool _codeStep = false;
   bool _loading = false;
+  bool _resent = false;
+  String _error = '';
 
-  Future<void> _confirm() async {
-    setState(() => _loading = true);
+  @override
+  void dispose() {
+    _typed.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  bool get _ready => _codeStep
+      ? _code.text.trim().isNotEmpty
+      : widget.email.isNotEmpty && _typed.text.trim().toLowerCase() == widget.email.trim().toLowerCase();
+
+  /// Runs one server call behind the spinner. True when it succeeded.
+  Future<bool> _run(Future<void> Function() call) async {
+    setState(() {
+      _loading = true;
+      _resent = false;
+      _error = '';
+    });
     try {
-      await widget.onConfirm();
+      await call();
+      return true;
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message.isNotEmpty ? e.message : 'Something went wrong.'.tr);
+      return false;
     } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-        Navigator.of(context).pop(true);
-      }
+      if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _submit() async {
+    if (!_ready || _loading) return;
+    if (!_codeStep) {
+      if (await _run(widget.onRequestCode) && mounted) setState(() => _codeStep = true);
+    } else if (await _run(() => widget.onConfirm(_code.text.trim())) && mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  Future<void> _resend() async {
+    if (_loading) return;
+    if (await _run(widget.onRequestCode) && mounted) setState(() => _resent = true);
   }
 
   @override
   Widget build(BuildContext context) {
     final dark = context.isDark;
-    return Container(
-      width: 384,
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: dark ? Tw.gray800 : Tw.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: dark ? Tw.gray700 : Tw.gray100),
-        boxShadow: Tw.shadowXl,
-      ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: dark ? Tw.red900.withValues(alpha: .3) : Tw.red50),
-          child: const Icon(LucideIcons.triangleAlert, size: 26, color: Tw.red500),
+    final muted = dark ? Tw.gray400 : Tw.gray500;
+    OutlineInputBorder border(Color color) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: color));
+
+    // The system back button must not abandon a request in flight.
+    return PopScope(
+      canPop: !_loading,
+      child: Container(
+        width: 384,
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: dark ? Tw.gray800 : Tw.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: dark ? Tw.gray700 : Tw.gray100),
+          boxShadow: Tw.shadowXl,
         ),
-        const SizedBox(height: 16),
-        Text('Delete Account?'.tr, style: twText(18, weight: FontWeight.w700, color: dark ? Tw.white : Tw.gray900)),
-        const SizedBox(height: 4),
-        Text('This is permanent and cannot be undone. All your data will be erased.'.tr,
-            textAlign: TextAlign.center, style: twText(14, color: dark ? Tw.gray400 : Tw.gray500)),
-        const SizedBox(height: 20),
-        Row(children: [
-          Expanded(
-            child: Hoverable(
-              onTap: _loading ? null : () => Navigator.of(context).pop(false),
-              builder: (hover) => Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: hover ? (dark ? Tw.gray700 : Tw.gray50) : null,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: dark ? Tw.gray600 : Tw.gray200),
-                ),
-                child: Text('Cancel'.tr,
-                    style: twText(14, weight: FontWeight.w500, color: dark ? Tw.gray300 : Tw.gray700)),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration:
+                  BoxDecoration(shape: BoxShape.circle, color: dark ? Tw.red900.withValues(alpha: .3) : Tw.red50),
+              child: const Icon(LucideIcons.triangleAlert, size: 26, color: Tw.red500),
+            ),
+            const SizedBox(height: 16),
+            Text(_codeStep ? 'Check your email'.tr : 'Delete Account?'.tr,
+                style: twText(18, weight: FontWeight.w700, color: dark ? Tw.white : Tw.gray900)),
+            const SizedBox(height: 4),
+            Text(
+                _codeStep
+                    ? 'Enter the code sent to {email}.'.trf({'email': widget.email})
+                    : 'This is permanent and cannot be undone. We will email you a code to confirm.'.tr,
+                textAlign: TextAlign.center,
+                style: twText(14, color: muted)),
+            const SizedBox(height: 16),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                  _codeStep
+                      ? 'Verification code'.tr
+                      : 'Type your email {email} to confirm'.trf({'email': widget.email}),
+                  style: twText(12, weight: FontWeight.w500, color: dark ? Tw.gray300 : Tw.gray600)),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              key: ValueKey(_codeStep),
+              controller: _codeStep ? _code : _typed,
+              autofocus: true,
+              readOnly: _loading,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: _codeStep ? TextInputType.text : TextInputType.emailAddress,
+              autofillHints: _codeStep ? const [AutofillHints.oneTimeCode] : null,
+              style: twText(14, color: dark ? Tw.gray100 : Tw.gray800),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: _codeStep ? 'Enter code'.tr : widget.email,
+                filled: true,
+                fillColor: dark ? Tw.gray700 : Tw.white,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                enabledBorder: border(dark ? Tw.gray600 : Tw.gray200),
+                focusedBorder: border(Tw.red500),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: SettingsButton(
-              label: 'Yes, delete'.tr,
-              icon: LucideIcons.trash2,
-              busy: _loading,
-              color: Tw.red500,
-              hoverColor: Tw.red600,
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-              onTap: _loading ? null : _confirm,
-            ),
-          ),
-        ]),
-      ]),
+            if (_error.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Semantics(liveRegion: true, child: Text(_error, style: twText(12, color: Tw.red500))),
+              ),
+            ],
+            if (_codeStep) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Wrap(spacing: 4, children: [
+                  Text(_resent ? 'A new code has been sent.'.tr : "Didn't get it?".tr,
+                      style: twText(12, color: muted)),
+                  Hoverable(
+                    onTap: _loading ? null : _resend,
+                    builder: (hover) => Text('Resend code'.tr,
+                        style: twText(12, weight: FontWeight.w600, color: Tw.red500)
+                            .copyWith(decoration: hover ? TextDecoration.underline : null)),
+                  ),
+                ]),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Row(children: [
+              Expanded(
+                child: Hoverable(
+                  onTap: _loading ? null : () => Navigator.of(context).pop(false),
+                  builder: (hover) => Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: hover ? (dark ? Tw.gray700 : Tw.gray50) : null,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: dark ? Tw.gray600 : Tw.gray200),
+                    ),
+                    child: Text('Cancel'.tr,
+                        style: twText(14, weight: FontWeight.w500, color: dark ? Tw.gray300 : Tw.gray700)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Opacity(
+                  opacity: _ready ? 1 : .5,
+                  child: SettingsButton(
+                    label: _codeStep ? 'Delete account'.tr : 'Send code'.tr,
+                    icon: LucideIcons.trash2,
+                    busy: _loading,
+                    color: Tw.red500,
+                    hoverColor: Tw.red600,
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                    onTap: _loading || !_ready ? null : _submit,
+                  ),
+                ),
+              ),
+            ]),
+          ]),
+        ),
+      ),
     );
   }
 }

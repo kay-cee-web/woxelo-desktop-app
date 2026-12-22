@@ -10,6 +10,7 @@ import '../shell/page_frame.dart';
 import 'panels/appearance_panel.dart';
 import 'panels/change_password_panel.dart';
 import 'panels/danger_zone_panel.dart';
+import 'panels/delete_account_panel.dart';
 import 'panels/notifications_panel.dart';
 import 'panels/plans_billing_panel.dart';
 import 'panels/resell_panel.dart';
@@ -37,6 +38,7 @@ final settingsTabs = [
   SettingsTab('resell', /*tr*/ 'Resell', LucideIcons.creditCard, () => const ResellPanel()),
   SettingsTab('plans-billing', /*tr*/ 'Plans and Billing', LucideIcons.wallet, () => const PlansBillingPanel()),
   SettingsTab('danger-zone', /*tr*/ 'Danger Zone', LucideIcons.shieldAlert, () => const DangerZonePanel()),
+  SettingsTab('delete-account', /*tr*/ 'Delete Account', LucideIcons.userX, () => const DeleteAccountPanel()),
 ];
 
 const defaultSettingsTab = 'user-details';

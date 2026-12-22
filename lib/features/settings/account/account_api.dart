@@ -4,11 +4,13 @@ import '../../../core/i18n/i18n.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 
-/// updatePassword / deleteAccount as the Settings panels call them from the
+/// updatePassword and account deletion as the Settings panels call them from the
 /// web AuthContext.
 ///
 ///   PUT /password-update/{userId}
 ///       {current_password, password, password_confirmation} → { message }
+///   POST /account/deletion-code → { message }
+///   DELETE /account {code, confirm: 'DELETE'} → { message }
 class AccountApi {
   AccountApi(this._api);
 
@@ -34,13 +36,15 @@ class AccountApi {
     return message is String && message.isNotEmpty ? message : 'Password updated successfully'.tr;
   }
 
-  /// deleteAccount. DangerZonePanel.jsx destructures `deleteAccount` from
-  /// useAuth(), but AuthContext never defines it and the backend has no
-  /// account-deletion route the web calls, so on the web the confirm button
-  /// always ends in an error toast. Kept as a seam for when the endpoint
-  /// exists; until then it fails the same way, with a readable message.
-  Future<void> deleteAccount() async {
-    throw ApiException('Account deletion is not available yet. Please contact support.'.tr);
+  /// requestAccountDeletion: emails a code to the account's address.
+  Future<void> requestAccountDeletion() async {
+    await _api.post('/account/deletion-code', body: const <String, dynamic>{}, fallback: 'Could not send the code.'.tr);
+  }
+
+  /// confirmAccountDeletion: the code is what deletes the account. The caller
+  /// is responsible for logging out afterwards.
+  Future<void> confirmAccountDeletion(String code) async {
+    await _api.delete('/account', body: {'code': code, 'confirm': 'DELETE'}, fallback: 'Could not delete account.'.tr);
   }
 }
 

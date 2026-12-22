@@ -61,6 +61,7 @@ void main() {
       'resell',
       'plans-billing',
       'danger-zone',
+      'delete-account',
     ]);
     expect(resolveSettingsTab('nope').slug, 'user-details');
     expect(resolveSettingsTab(null).slug, 'user-details');
